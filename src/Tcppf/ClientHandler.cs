@@ -50,6 +50,10 @@ internal class ClientHandler(ILogger<ClientHandler> logger,
             return;
         }
 
+        logger.LogInformationLazy(
+            "Session {SessionId} connected from {RemoteEndpoint} to {LocalEndpoint}.",
+            () => [sessionId, client.Client.RemoteEndPoint, client.Client.LocalEndPoint]);
+
         var clientStream = client.GetStream();
         using var clientSslContainer = await ProcessClientSslAsync(sessionId, clientStream, clientSslOptions, cancellationToken);
 
