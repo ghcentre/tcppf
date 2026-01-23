@@ -9,7 +9,7 @@ internal class LoggingInspector(ILogger<LoggingInspector> logger) : IInspector
 {
     public ValueTask<InspectionResult> InspectAsync(IInspectionChunk chunk)
     {
-        logger.LogDebugLazy(
+        logger.LogTraceLazy(
             "Inspected {SessionId} {Direction} Chunk# {Serial}: {Length} byte(s).",
             () => [chunk.SessionId, chunk.Direction, chunk.Serial, chunk.Length]);
 

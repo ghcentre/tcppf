@@ -10,8 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Ample.Core" Version="1.1.0" />
-    <PackageReference Include="Ample.Streams" Version="2.1.0" />
+    <PackageReference Include="Ample.Core" Version="1.2.0" />
+    <PackageReference Include="Ample.Streams" Version="2.2.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.2" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.2" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.2" />
