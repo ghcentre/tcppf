@@ -6,9 +6,10 @@ using Tcppf.Logging;
 namespace Tcppf;
 
 internal class Listener(ILogger<Listener> logger,
+                        string listenerName,
                         IPEndPoint listenEndpoint,
                         DnsEndPoint connectEndpoint,
-                        Func<ClientHandler> clientHandlerFactory)
+                        Func<string, ClientHandler> clientHandlerFactory)
 {
     public async Task StartAsync(ForwardersOptions.ForwardersTcp options, CancellationToken cancellationToken)
     {
@@ -21,7 +22,7 @@ internal class Listener(ILogger<Listener> logger,
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Could not start the listener at {EndPoint}.", listenEndpoint);
+            logger.LogError(exception, "Could not start the listener {Name} at {EndPoint}.", listenerName, listenEndpoint);
             return;
         }
 
@@ -30,7 +31,7 @@ internal class Listener(ILogger<Listener> logger,
             try
             {
                 var client = await listener.AcceptTcpClientAsync(cancellationToken);
-                var clientHandler = clientHandlerFactory();
+                var clientHandler = clientHandlerFactory(listenerName);
                 var clientTask = clientHandler.HandleClientAsync(
                     client,
                     connectEndpoint,
@@ -38,23 +39,14 @@ internal class Listener(ILogger<Listener> logger,
                     options.Connect.Ssl,
                     cancellationToken);
             }
-            catch (SocketException) when (cancellationToken.IsCancellationRequested)
+            catch (Exception exception) when (cancellationToken.IsCancellationRequested || exception is OperationCanceledException)
             {
-                LogCanceled();
-            }
-            catch (OperationCanceledException)
-            {
-                LogCanceled();
+                logger.LogInformationLazy("Canceled listener {Name} at {ListenEndpoint}.", () => [listenerName, listenEndpoint]);
             }
             catch (Exception exception)
             {
                 logger.LogError(exception, "Error handling client.");
             }
         }
-    }
-
-    private void LogCanceled()
-    {
-        logger.LogInformationLazy("Canceled listener at {ListenEndpoint}.", () => [listenEndpoint]);
     }
 }

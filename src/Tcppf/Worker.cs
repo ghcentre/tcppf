@@ -9,7 +9,7 @@ namespace Tcppf;
 internal class Worker(
         ILogger<Worker> logger,
         IOptions<ForwardersOptions> forwardersOptions,
-        Func<IPEndPoint, DnsEndPoint, Listener> listenerFactory)
+        Func<string, IPEndPoint, DnsEndPoint, Listener> listenerFactory)
     : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken cancellationToken)
@@ -29,7 +29,7 @@ internal class Worker(
             string connectHost = item.Connect.Host ?? throw new InvalidOperationException("No host to connect to.");
             var connectEndpoint = new DnsEndPoint(connectHost, item.Connect.Port);
            
-            var listener = listenerFactory(listenEndpoint, connectEndpoint);
+            var listener = listenerFactory(key, listenEndpoint, connectEndpoint);
         
             var task = listener.StartAsync(item, cancellationToken);
             listenerTasks.Add(task);

@@ -9,6 +9,7 @@ using Tcppf.Logging;
 namespace Tcppf;
 
 internal partial class ClientHandler(ILogger<ClientHandler> logger,
+                                     string listenerName,
                                      Func<IStreamForwarder> streamForwarderFactory,
                                      Func<IInspector> inspectorFactory)
 {
@@ -23,7 +24,7 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
         try
         {
             logger.LogDebugLazy("Session {SessionId} started.", () => [sessionId]);
-            await HandleClientSessionAsync(sessionId, client, connectEndpoint, clientSslOptions, connectSslOptions, cancellationToken);
+            await HandleClientSessionAsync(listenerName, sessionId, client, connectEndpoint, clientSslOptions, connectSslOptions, cancellationToken);
         }
         catch (Exception exception)
         {
@@ -37,7 +38,8 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
         }
     }
 
-    private async Task HandleClientSessionAsync(string sessionId,
+    private async Task HandleClientSessionAsync(string listenerName,
+                                                string sessionId,
                                                 TcpClient client,
                                                 DnsEndPoint connectEndpoint,
                                                 ForwardersOptions.TcpListenSsl clientSslOptions,

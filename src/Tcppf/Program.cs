@@ -55,22 +55,24 @@ public class Program
         builder.Services.AddSingleton(sp => new Func<IInspector>(() => new LoggingInspector(sp.GetRequiredService<ILogger<LoggingInspector>>())));
 
         builder.Services.AddSingleton(
-            sp => new Func<ClientHandler>(
-                () => new ClientHandler(
+            sp => new Func<string, ClientHandler>(
+                (listenerName) => new ClientHandler(
                     sp.GetRequiredService<ILogger<ClientHandler>>(),
+                    listenerName,
                     sp.GetRequiredService<Func<IStreamForwarder>>(),
                     sp.GetRequiredService<Func<IInspector>>())));
 
         builder.Services.AddSingleton(
-            sp => new Func<IPEndPoint, DnsEndPoint, Listener>(
-                (localEndPoint, remoteEndPoint) =>
+            sp => new Func<string, IPEndPoint, DnsEndPoint, Listener>(
+                (listenerName, localEndPoint, remoteEndPoint) =>
                 {
                     var logger = sp.GetRequiredService<ILogger<Listener>>();
                     var forwarderFactory = sp.GetRequiredService<Func<IStreamForwarder>>();
                     var inspectorFactory = sp.GetRequiredService<Func<IInspector>>();
-                    var clientHandlerFactory = sp.GetRequiredService<Func<ClientHandler>>();
+                    var clientHandlerFactory = sp.GetRequiredService<Func<string, ClientHandler>>();
                     return new Listener(
                         logger,
+                        listenerName,
                         localEndPoint,
                         remoteEndPoint,
                         clientHandlerFactory);
