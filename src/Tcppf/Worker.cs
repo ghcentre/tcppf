@@ -39,12 +39,6 @@ internal class Worker(
                 () => [key, listenEndpoint, connectEndpoint]);
         }
 
-        //while (!cancellationToken.IsCancellationRequested)
-        //{
-        //    logger.LogInformationLazy("Worker running at: {time}", () => [DateTimeOffset.Now]);
-        //    await Task.Delay(1000, cancellationToken);
-        //}
-
         await WaitForCancellationAsync(cancellationToken);
 
         logger.LogDebug("Waiting for all listeners to stop.");
