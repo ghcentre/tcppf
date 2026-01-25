@@ -10,6 +10,7 @@ namespace Tcppf;
 
 internal partial class ClientHandler(ILogger<ClientHandler> logger,
                                      string listenerName,
+                                     SessionCounter sessionCounter,
                                      Func<IStreamForwarder> streamForwarderFactory,
                                      Func<IInspector> inspectorFactory)
 {
@@ -20,19 +21,21 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
                                         CancellationToken cancellationToken)
     {
         string sessionId = Guid.NewGuid().ToCompactString();
-
+        
         try
         {
+            sessionCounter.RegisterSession(listenerName, sessionId, client.Client.RemoteEndPoint);
             logger.LogDebugLazy("Session {SessionId} started.", () => [sessionId]);
             await HandleClientSessionAsync(listenerName, sessionId, client, connectEndpoint, clientSslOptions, connectSslOptions, cancellationToken);
         }
         catch (Exception exception)
         {
-            logger.LogError("Error handling the session {SessionId}: {Message}", sessionId, exception.Message);
+            logger.LogError("Error handling the session {SessionId}: {Message}", sessionId, exception.GetAllMessages());
             logger.LogDebugLazy(exception, "Exception in session {SessionId}:", () => [sessionId]);
         }
         finally
         {
+            sessionCounter.UnregisterSession(sessionId);
             client.Dispose();
             logger.LogDebugLazy("Session {SessionId} ended.", () => [sessionId]);
         }
@@ -95,7 +98,7 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
         }
         catch (Exception exception) when (exception is IOException || exception is ForwardException)
         {
-            logger.LogWarning("Session {SessionId} terminated: {Message}", sessionId, exception.Message);
+            logger.LogWarning("Session {SessionId} terminated: {Message}", sessionId, exception.GetAllMessages());
             logger.LogDebugLazy(exception, "Exception which terminated the session {SessionId}:", () => [sessionId]);
         }
 

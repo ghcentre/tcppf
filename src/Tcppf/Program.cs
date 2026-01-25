@@ -47,10 +47,13 @@ public class Program
 
         builder.Services.AddSerilog((sp, cfg) => StartupConfiguration.ConfigureSerilog(sp, builder.Configuration, cfg));
 
-        builder.Services.AddHostedService<Worker>();
+        builder.Services.AddHostedService<ListenerWorker>();
+        builder.Services.AddHostedService<StatisticsWorker>();
 
         builder.Services.Configure<ForwardersOptions>(builder.Configuration.GetSection(ForwardersOptions.SectionName));
+        builder.Services.Configure<StatisticsOptions>(builder.Configuration.GetSection(StatisticsOptions.SectionName));
 
+        builder.Services.AddSingleton<SessionCounter>();
         builder.Services.AddSingleton(sp => new Func<IStreamForwarder>(() => new StreamForwarder()));
         builder.Services.AddSingleton(sp => new Func<IInspector>(() => new LoggingInspector(sp.GetRequiredService<ILogger<LoggingInspector>>())));
 
@@ -59,6 +62,7 @@ public class Program
                 (listenerName) => new ClientHandler(
                     sp.GetRequiredService<ILogger<ClientHandler>>(),
                     listenerName,
+                    sp.GetRequiredService<SessionCounter>(),
                     sp.GetRequiredService<Func<IStreamForwarder>>(),
                     sp.GetRequiredService<Func<IInspector>>())));
 

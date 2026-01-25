@@ -9,13 +9,18 @@ internal class LoggingInspector(ILogger<LoggingInspector> logger) : IInspector
 {
     public ValueTask<InspectionResult> InspectAsync(IInspectionChunk chunk)
     {
-        logger.LogTraceLazy(
+        if (!logger.IsEnabled(LogLevel.Trace))
+        {
+            return ValueTask.FromResult(InspectionResult.Send);
+        }
+
+        logger.LogTrace(
             "Inspected {SessionId} {Direction} Chunk# {Serial}: {Length} byte(s).",
-            () => [chunk.SessionId, chunk.Direction, chunk.Serial, chunk.Length]);
+            chunk.SessionId, chunk.Direction, chunk.Serial, chunk.Length);
 
-        logger.LogTraceLazy("{Dump}", () => [Dump(chunk.Data, chunk.Length)]);
+        logger.LogTrace("{Dump}", Dump(chunk.Data, chunk.Length));
 
-        return ValueTask.FromResult(InspectionResult.Continue);
+        return ValueTask.FromResult(InspectionResult.Send);
     }
     
     private const int _width = 32;

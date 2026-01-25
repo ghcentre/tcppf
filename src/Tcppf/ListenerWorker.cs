@@ -1,3 +1,4 @@
+using Ample.Core.Tasks;
 using Microsoft.Extensions.Options;
 using System.Net;
 using System.Text.Json;
@@ -6,8 +7,8 @@ using Tcppf.Logging;
 
 namespace Tcppf;
 
-internal class Worker(
-        ILogger<Worker> logger,
+internal class ListenerWorker(
+        ILogger<ListenerWorker> logger,
         IOptions<ForwardersOptions> forwardersOptions,
         Func<string, IPEndPoint, DnsEndPoint, Listener> listenerFactory)
     : BackgroundService
@@ -17,7 +18,7 @@ internal class Worker(
         logger.LogInformation("Starting Worker.");
 
         var opt = forwardersOptions.Value;
-        logger.LogDebugLazy("Options: {Options}", () => [JsonSerializer.Serialize(opt)]);
+        logger.LogDebugLazy("Listener options: {Options}", () => [JsonSerializer.Serialize(opt)]);
 
         var listenerTasks = new List<Task>();
 
@@ -39,20 +40,9 @@ internal class Worker(
                 () => [key, listenEndpoint, connectEndpoint]);
         }
 
-        await WaitForCancellationAsync(cancellationToken);
+        await AmpleTaskExtensions.DelaySafe(Timeout.InfiniteTimeSpan, cancellationToken);
 
         logger.LogDebug("Waiting for all listeners to stop.");
         await Task.WhenAll(listenerTasks);
-    }
-
-    private static async Task WaitForCancellationAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
-        }
-        catch (OperationCanceledException)
-        {
-        }
     }
 }
