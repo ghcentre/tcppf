@@ -20,8 +20,8 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
                                         ForwardersOptions.TcpConnectSsl connectSslOptions,
                                         CancellationToken cancellationToken)
     {
-        string sessionId = Guid.NewGuid().ToCompactString();
-        
+        string sessionId = GetRandomSessionId();
+
         try
         {
             sessionCounter.RegisterSession(listenerName, sessionId, client.Client.RemoteEndPoint);
