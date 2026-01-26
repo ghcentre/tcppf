@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using System.Net;
 using System.Text.Json;
 using Tcppf.Configuration;
+using Tcppf.Exceptions;
 using Tcppf.Logging;
 
 namespace Tcppf;
@@ -27,7 +28,9 @@ internal class ListenerWorker(
             var listenAddress = IPAddress.Parse(item.Listen.Address);
             var listenEndpoint = new IPEndPoint(listenAddress, item.Listen.Port);
 
-            string connectHost = item.Connect.Host ?? throw new InvalidOperationException("No host to connect to.");
+            string connectHost =
+                item.Connect.Host
+                ?? throw new InvalidConfigurationException($"No host specified to connect to in '{key}' configuration section.");
             var connectEndpoint = new DnsEndPoint(connectHost, item.Connect.Port);
            
             var listener = listenerFactory(key, listenEndpoint, connectEndpoint);
