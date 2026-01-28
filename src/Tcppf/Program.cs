@@ -3,7 +3,9 @@ using Ample.Streams;
 using Ample.Streams.Abstractions;
 using Serilog;
 using System.Net;
+using System.Runtime.InteropServices;
 using Tcppf.Configuration;
+using Tcppf.Logging;
 using Tcppf.Startup;
 
 namespace Tcppf;
@@ -24,6 +26,7 @@ public class Program
             Configure(builder);
 
             var host = builder.Build();
+            PrintBanner(host);
             host.Run();
 
             return 0;
@@ -81,5 +84,16 @@ public class Program
                         remoteEndPoint,
                         clientHandlerFactory);
                 }));
+    }
+
+    private static void PrintBanner(IHost host)
+    {
+        using var scope = host.Services.CreateScope();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        logger.LogInformationLazy(
+            "Tcppf version {Version} ({Arch}) on {OS}.",
+            () => [typeof(Program).Assembly.GetName().Version?.ToString() ?? "unknown",
+                   RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant(),
+                   Environment.OSVersion.VersionString]);
     }
 }

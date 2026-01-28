@@ -7,6 +7,9 @@
         <InvariantGlobalization>true</InvariantGlobalization>
         <PublishAot>false</PublishAot>
         <UserSecretsId>dotnet-Tcppf-5a714a05-9002-4e17-be69-e06bd5f07f52</UserSecretsId>
+		<GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+		<Deterministic>false</Deterministic>
+		<AssemblyVersion>1.1.0.*</AssemblyVersion>
     </PropertyGroup>
 
     <ItemGroup>

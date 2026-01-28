@@ -1,5 +1,4 @@
-﻿using Ample.Core.Uuids;
-using Ample.Streams.Abstractions;
+﻿using Ample.Streams.Abstractions;
 using Ample.Streams.Exceptions;
 using System.Net;
 using System.Net.Sockets;
@@ -95,6 +94,11 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
                 serverBuffer,
                 inspector,
                 cancellationToken);
+        }
+        catch (OperationCanceledException exception)
+        {
+            logger.LogWarning("Session {SessionId} canceled: {Message}", sessionId, exception.GetAllMessages());
+            logger.LogDebugLazy(exception, "Exception which canceled the session {SessionId}:", () => [sessionId]);
         }
         catch (Exception exception) when (exception is IOException || exception is ForwardException)
         {
