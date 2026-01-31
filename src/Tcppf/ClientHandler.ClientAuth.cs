@@ -1,4 +1,5 @@
-﻿using System.Net.Security;
+﻿using Ample.Core.Tasks;
+using System.Net.Security;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using Tcppf.Configuration;
@@ -13,6 +14,7 @@ internal partial class ClientHandler
                                                                         string hostname,
                                                                         Stream stream,
                                                                         ForwardersOptions.TcpConnectSsl options,
+                                                                        TimeSpan timeout,
                                                                         CancellationToken cancellationToken)
     {
         try
@@ -50,7 +52,7 @@ internal partial class ClientHandler
                 TargetHost = hostname
             };
 
-            await sslStream.AuthenticateAsClientAsync(authenticationOptions, cancellationToken);
+            await AuthenticateAsClientWithTimeoutAsync(sslStream, authenticationOptions, timeout, cancellationToken); 
             logger.LogDebugLazy("Session {SessionId} authenticated as client.", () => [sessionId]);
 
             return new ConnectSslContainer(sslStream);
@@ -61,7 +63,28 @@ internal partial class ClientHandler
         }
     }
 
+    private static async Task AuthenticateAsClientWithTimeoutAsync(SslStream sslStream,
+                                                                   SslClientAuthenticationOptions authenticationOptions,
+                                                                   TimeSpan timeout,
+                                                                   CancellationToken cancellationToken)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var delayTask = Task.DelaySafe(timeout, cancellationToken);
+        var authTask = sslStream.AuthenticateAsClientAsync(authenticationOptions, cancellationToken);
 
+        cancellationToken.ThrowIfCancellationRequested();
+        cts.Token.ThrowIfCancellationRequested();
+        
+        var completedTask = await Task.WhenAny(authTask, delayTask);
+        if (completedTask == authTask)
+        {
+            cts.Cancel();
+            await completedTask;
+            return;
+        }
+
+        throw new TimeoutException($"SSL client authentication timed out after {timeout}.");
+    }
 
     private void TraceValidationCertificates(string sessionId,
                                              X509Certificate? certificate,

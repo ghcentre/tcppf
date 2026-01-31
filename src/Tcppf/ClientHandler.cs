@@ -17,6 +17,7 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
                                         DnsEndPoint connectEndpoint,
                                         ForwardersOptions.TcpListenSsl clientSslOptions,
                                         ForwardersOptions.TcpConnectSsl connectSslOptions,
+                                        TimeSpan timeout,
                                         CancellationToken cancellationToken)
     {
         string sessionId = GetRandomSessionId();
@@ -25,7 +26,15 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
         {
             sessionCounter.RegisterSession(listenerName, sessionId, client.Client.RemoteEndPoint);
             logger.LogDebugLazy("Session {SessionId} started.", () => [sessionId]);
-            await HandleClientSessionAsync(listenerName, sessionId, client, connectEndpoint, clientSslOptions, connectSslOptions, cancellationToken);
+            await HandleClientSessionAsync(
+                listenerName,
+                sessionId,
+                client,
+                connectEndpoint,
+                clientSslOptions,
+                connectSslOptions,
+                timeout,
+                cancellationToken);
         }
         catch (Exception exception)
         {
@@ -46,6 +55,7 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
                                                 DnsEndPoint connectEndpoint,
                                                 ForwardersOptions.TcpListenSsl clientSslOptions,
                                                 ForwardersOptions.TcpConnectSsl connectSslOptions,
+                                                TimeSpan timeout,
                                                 CancellationToken cancellationToken)
     {
         if (!client.Connected)
@@ -62,6 +72,7 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
             sessionId,
             clientStream,
             clientSslOptions,
+            timeout,
             cancellationToken);
 
         var connectAddress = await ResolveHostAsync(connectEndpoint.Host, cancellationToken);
@@ -77,6 +88,7 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
             connectEndpoint.Host,
             connectedStream,
             connectSslOptions,
+            timeout,
             cancellationToken);
 
         var streamForwarder = streamForwarderFactory();
@@ -92,8 +104,14 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
                 connectSslContainer.Stream,
                 clientBuffer,
                 serverBuffer,
+                timeout,
                 inspector,
                 cancellationToken);
+        }
+        catch (ForwardTimeoutException exception)
+        {
+            logger.LogWarning("Session {SessionId} timed out after {Timeout}.", sessionId, timeout);
+            logger.LogDebugLazy(exception, "Exception which timed out the session {SessionId}:", () => [sessionId]);
         }
         catch (OperationCanceledException exception)
         {

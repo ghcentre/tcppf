@@ -11,6 +11,7 @@ internal class ForwardersOptions
     {
         public TcpListen Listen { get; set; } = new();
         public TcpConnect Connect { get; set; } = new();
+        public TimeSpan Timeout { get; set; } = System.Threading.Timeout.InfiniteTimeSpan;
     }
 
     public class TcpListen

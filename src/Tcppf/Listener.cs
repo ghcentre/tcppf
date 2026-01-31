@@ -37,6 +37,7 @@ internal class Listener(ILogger<Listener> logger,
                     connectEndpoint,
                     options.Listen.Ssl,
                     options.Connect.Ssl,
+                    options.Timeout,
                     cancellationToken);
             }
             catch (Exception exception) when (cancellationToken.IsCancellationRequested || exception is OperationCanceledException)
