@@ -131,6 +131,11 @@ internal partial class ClientHandler(ILogger<ClientHandler> logger,
 
     private static async Task<IPAddress> ResolveHostAsync(string host, CancellationToken cancellationToken)
     {
+        if (IPAddress.TryParse(host, out var ipAddress))
+        {
+            return ipAddress;
+        }
+
         var entry = await Dns.GetHostEntryAsync(host, cancellationToken);
 
         try
