@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="NuGet.config" />
+  </Folder>
+  <Project Path="src/Tcppf/Tcppf.csproj" Id="3e70359c-d215-446f-845d-545aa5d3ddf6" />
+</Solution>
