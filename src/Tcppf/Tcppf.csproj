@@ -9,12 +9,12 @@
         <UserSecretsId>dotnet-Tcppf-5a714a05-9002-4e17-be69-e06bd5f07f52</UserSecretsId>
 		<GenerateAssemblyInfo>true</GenerateAssemblyInfo>
 		<Deterministic>false</Deterministic>
-		<AssemblyVersion>1.3.0.*</AssemblyVersion>
+		<AssemblyVersion>1.4.0.*</AssemblyVersion>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Ample.Core" Version="2.2.0" />
-        <PackageReference Include="Ample.Streams" Version="2.6.0" />
+        <PackageReference Include="Ample.Core" Version="2.3.0" />
+        <PackageReference Include="Ample.Streams" Version="2.7.0" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.2" />
         <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.2" />
         <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.2" />
